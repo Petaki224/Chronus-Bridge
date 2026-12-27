@@ -1,0 +1,5 @@
+name: ChronusBridge
+main: chronus.bridge.BukkitPlugin
+version: 0.1.0
+description: Lets the Chronus proxy switch players to and from this server, with any mods.
+load: STARTUP

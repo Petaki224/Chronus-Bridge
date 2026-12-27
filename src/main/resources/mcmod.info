@@ -1,0 +1,8 @@
+[
+  {
+    "modid": "ChronusBridge",
+    "name": "Chronus Bridge",
+    "version": "0.1.0",
+    "description": "Server-side only: lets the Chronus proxy switch players to and from this server, with any mods. Not needed on clients."
+  }
+]
