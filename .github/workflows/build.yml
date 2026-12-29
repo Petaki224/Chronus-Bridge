@@ -1,0 +1,54 @@
+# Builds on every push to main.
+# On a version tag (v0.2.0) it also checks that the tag matches pom.xml, plugin.yml and
+# mcmod.info, and makes a GitHub release with ChronusBridge.jar.
+# A tag with a suffix (v0.2.0-rc.1) becomes a pre-release.
+
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # JDK 8: the jar is Java 6 bytecode, for old servers.
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '8'
+          cache: maven
+
+      - name: Check the version
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          tag=${GITHUB_REF_NAME#v}
+          pom=$(mvn -q -B help:evaluate -Dexpression=project.version -DforceStdout)
+          yml=$(sed -n 's/^version: *//p' src/main/resources/plugin.yml | tr -d '\r')
+          mod=$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' src/main/resources/mcmod.info | tr -d '\r')
+          ok=true
+          for found in "pom.xml=$pom" "plugin.yml=$yml" "mcmod.info=$mod"; do
+            if [ "${found#*=}" != "$tag" ]; then
+              echo "::error::Tag $GITHUB_REF_NAME does not match the version in ${found%%=*} (${found#*=})"
+              ok=false
+            fi
+          done
+          $ok
+
+      - name: Build
+        run: mvn -B package
+
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pre=; case $GITHUB_REF_NAME in *-*) pre=--prerelease ;; esac
+          gh release create "$GITHUB_REF_NAME" target/ChronusBridge.jar --verify-tag --title "$GITHUB_REF_NAME" --generate-notes $pre
