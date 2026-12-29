@@ -2,7 +2,7 @@
 
 # ChronusBridge
 
-Lets Chronus switch players to and from a **modded** server, with any mods.
+Lets [Chronus](https://github.com/Petaki224/Chronus) switch players to and from a **modded** server, with any mods.
 
 To switch a player, Chronus has to know where each packet ends, and the pre-netty protocol does not say (there is no length prefix). For vanilla servers Chronus knows every packet layout. Mods add packets and change layouts, and Chronus cannot know those for every mod. ChronusBridge solves that from inside the server: it marks where each packet starts and ends, whatever the mod.
 
@@ -57,4 +57,4 @@ mvn package        # gives target/ChronusBridge.jar
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Part of Chronus, the proxy for Minecraft 1.2.5 to 1.6.4.
+Copyright (C) 2026 Evius. Licensed under the GNU General Public License v3.0, see [LICENSE](LICENSE). Part of [Chronus](https://github.com/Petaki224/Chronus), the proxy for Minecraft 1.2.5 to 1.6.4.
