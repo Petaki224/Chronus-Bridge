@@ -291,7 +291,7 @@ final class PacketTransformer implements ClassFileTransformer {
             }
 
             private void box(Type type) {
-                // Java 8 source (the bridge runs on the servers' Java 8): no switch expressions.
+                // Java 6 source (the jar must load in FML's old ASM): no switch expressions.
                 switch (type.getSort()) {
                     case Type.BOOLEAN:
                         super.visitMethodInsn(Opcodes.INVOKESTATIC, "java/lang/Boolean", "valueOf", "(Z)Ljava/lang/Boolean;", false);
